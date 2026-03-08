@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prayer Times - African Muslim Association Bremen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --deep-gold: #b8860b;
+            --light-gold: #f4e8c1;
+            --emerald: #046307;
+            --deep-emerald: #023d04;
+            --dark-bg: #0a0f0a;
+            --adhan-red: #dc2626;
+            --iqamah-blue: #1e40af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+            background: #1a1a1a;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* OBS Preview */
+        #obs-preview {
+            width: 1920px;
+            height: 1080px;
+            background: transparent;
+            position: relative;
+            overflow: hidden;
+            transform-origin: top left;
+            transform: scale(0.45);
+            margin: 0 auto;
+            border: 2px dashed #333;
+        }
+
+        @media (min-width: 1600px) {
+            #obs-preview {
+                transform: scale(0.55);
+            }
+        }
+
+        /* Main Container */
+        .prayer-container {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(150%);
+            width: 1400px;
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .prayer-container.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Header Section */
+        .mosque-header {
+            background: linear-gradient(135deg, var(--emerald) 0%, var(--deep-emerald) 100%);
+            padding: 15px 40px;
+            border-radius: 12px 12px 0 0;
+            border-top: 3px solid var(--primary-gold);
+            border-left: 3px solid var(--primary-gold);
+            border-right: 3px solid var(--primary-gold);
+            text-align: center;
+            position: relative;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+        }
+
+        .mosque-name-arabic {
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: 32px;
+            color: var(--primary-gold);
+            margin-bottom: 5px;
+            direction: rtl;
+        }
+
+        .mosque-name {
+            font-family: 'Amiri', serif;
+            font-size: 24px;
+            color: var(--light-gold);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .mosque-location {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Prayer Times Grid */
+        .prayer-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0;
+            background: rgba(0,0,0,0.9);
+            border: 3px solid var(--primary-gold);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+        }
+
+        .prayer-card {
+            padding: 20px 15px;
+            text-align: center;
+            border-right: 1px solid rgba(212, 175, 55, 0.2);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .prayer-card:last-child {
+            border-right: none;
+        }
+
+        .prayer-card.active {
+            background: linear-gradient(180deg, 
+                rgba(212, 175, 55, 0.2) 0%, 
+                rgba(4, 99, 7, 0.4) 100%
+            );
+            box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.1);
+        }
+
+        .prayer-card.next-prayer {
+            background: linear-gradient(180deg, 
+                rgba(30, 64, 175, 0.2) 0%, 
+                rgba(4, 99, 7, 0.4) 100%
+            );
+            border-top: 3px solid var(--iqamah-blue);
+        }
+
+        .prayer-card.adhan-now {
+            background: linear-gradient(180deg, 
+                rgba(220, 38, 38, 0.3) 0%, 
+                rgba(4, 99, 7, 0.4) 100%
+            );
+            border-top: 3px solid var(--adhan-red);
+            animation: pulse-adhan 2s infinite;
+        }
+
+        @keyframes pulse-adhan {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            50% { box-shadow: 0 0 20px 5px rgba(220, 38, 38, 0.2); }
+        }
+
+        /* Prayer Name */
+        .prayer-name-arabic {
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: 28px;
+            color: var(--primary-gold);
+            margin-bottom: 5px;
+            direction: rtl;
+        }
+
+        .prayer-name {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        /* Time Display */
+        .adhan-time {
+            font-family: 'Orbitron', monospace;
+            font-size: 32px;
+            color: var(--light-gold);
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+            margin-bottom: 5px;
+        }
+
+        .time-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Iqamah Countdown */
+        .iqamah-box {
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .iqamah-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+
+        .iqamah-time {
+            font-family: 'Orbitron', monospace;
+            font-size: 18px;
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .countdown {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            color: #fbbf24;
+            margin-top: 3px;
+        }
+
+        /* Current Time Display */
+        .current-time-box {
+            position: absolute;
+            top: -60px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--primary-gold), var(--deep-gold));
+            padding: 10px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .current-time {
+            font-family: 'Orbitron', monospace;
+            font-size: 28px;
+            color: var(--deep-emerald);
+            font-weight: 700;
+        }
+
+        .current-date {
+            font-size: 12px;
+            color: rgba(0,0,0,0.7);
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        /* Hijri Date */
+        .hijri-date {
+            position: absolute;
+            top: -60px;
+            left: 20px;
+            background: rgba(4, 99, 7, 0.95);
+            padding: 10px 25px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-gold);
+            text-align: center;
+        }
+
+        .hijri-text {
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: 20px;
+            color: var(--primary-gold);
+            direction: rtl;
+        }
+
+        .hijri-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Adhan Alert Banner */
+        .adhan-alert {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--adhan-red), #991b1b);
+            padding: 15px 50px;
+            border-radius: 50px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 40px rgba(220, 38, 38, 0.4);
+            animation: alert-bounce 1s ease;
+            z-index: 100;
+        }
+
+        .adhan-alert.show {
+            display: flex;
+        }
+
+        @keyframes alert-bounce {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+
+        .adhan-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            animation: rotate-slow 3s linear infinite;
+        }
+
+        @keyframes rotate-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .adhan-text {
+            color: white;
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: 28px;
+            direction: rtl;
+        }
+
+        .adhan-subtext {
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+        }
+
+        /* Decorative Elements */
+        .decoration-top {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 30px;
+            background: var(--primary-gold);
+            clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+        }
+
+        .pattern-bg {
+            position: absolute;
+            inset: 0;
+            opacity: 0.05;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 35px, var(--primary-gold) 35px, var(--primary-gold) 36px),
+                repeating-linear-gradient(-45deg, transparent, transparent 35px, var(--primary-gold) 35px, var(--primary-gold) 36px);
+            pointer-events: none;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: rgba(10, 15, 10, 0.98);
+            border: 2px solid var(--primary-gold);
+            border-radius: 12px;
+            padding: 25px;
+            z-index: 1000;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .panel-title {
+            font-family: 'Noto Naskh Arabic', serif;
+            font-size: 28px;
+            color: var(--primary-gold);
+        }
+
+        .panel-subtitle {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            letter-spacing: 2px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .control-label {
+            display: block;
+            color: var(--light-gold);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .control-input {
+            width: 100%;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: white;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: 'Amiri', serif;
+            font-size: 14px;
+        }
+
+        .iqamah-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .iqamah-inputs .control-input {
+            text-align: center;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Amiri', serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-gold), var(--deep-gold));
+            color: var(--deep-emerald);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .prayer-status {
+            padding: 10px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* OBS Mode */
+        body.obs-mode .control-panel {
+            display: none;
+        }
+
+        body.obs-mode #obs-preview {
+            transform: none;
+            width: 100vw;
+            height: 100vh;
+            border: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1920px) {
+            .prayer-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+        <div class="panel-header">
+            <div class="panel-title">أوقات الصلاة</div>
+            <div class="panel-subtitle">Prayer Times Control</div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Mosque Settings</label>
+            <input type="text" id="mosqueName" class="control-input" value="The African Muslim Association e.V." onchange="updateMosque()">
+            <input type="text" id="mosqueNameAr" class="control-input" value="جمعية المسلمين الأفارقة بريمن" onchange="updateMosque()" dir="rtl" style="margin-top: 8px;">
+            <input type="text" id="mosqueAddress" class="control-input" value="Steffensweg 73D, 28217 Bremen, Germany" onchange="updateMosque()" style="margin-top: 8px; font-size: 12px;">
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Manual Time Adjustment (minutes)</label>
+            <div class="iqamah-inputs">
+                <div>
+                    <label style="font-size: 10px; color: #888;">Fajr</label>
+                    <input type="number" id="adjFajr" class="control-input" value="0" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Dhuhr</label>
+                    <input type="number" id="adjDhuhr" class="control-input" value="0" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Asr</label>
+                    <input type="number" id="adjAsr" class="control-input" value="0" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Maghrib</label>
+                    <input type="number" id="adjMaghrib" class="control-input" value="0" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Isha</label>
+                    <input type="number" id="adjIsha" class="control-input" value="0" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Jumu'ah</label>
+                    <input type="text" id="jumuahTime" class="control-input" value="13:30" onchange="calculateTimes()">
+                </div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Iqamah Delays (minutes after Adhan)</label>
+            <div class="iqamah-inputs">
+                <div>
+                    <label style="font-size: 10px; color: #888;">Fajr</label>
+                    <input type="number" id="iqamahFajr" class="control-input" value="20" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Dhuhr</label>
+                    <input type="number" id="iqamahDhuhr" class="control-input" value="15" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Asr</label>
+                    <input type="number" id="iqamahAsr" class="control-input" value="15" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Maghrib</label>
+                    <input type="number" id="iqamahMaghrib" class="control-input" value="10" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Isha</label>
+                    <input type="number" id="iqamahIsha" class="control-input" value="15" onchange="calculateTimes()">
+                </div>
+                <div>
+                    <label style="font-size: 10px; color: #888;">Jumu'ah</label>
+                    <input type="number" id="iqamahJumuah" class="control-input" value="20" onchange="calculateTimes()">
+                </div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="prayer-status" id="prayerStatus">
+                Calculating prayer times for Bremen...
+            </div>
+        </div>
+
+        <div class="control-group">
+            <button class="btn btn-primary" onclick="toggleLowerThird()" id="toggleBtn">
+                Show Prayer Times
+            </button>
+            <button class="btn btn-secondary" onclick="toggleOBSMode()">
+                Enter OBS Mode
+            </button>
+            <button class="btn btn-secondary" onclick="refreshTimes()">
+                Refresh Times
+            </button>
+        </div>
+
+        <div style="text-align: center; color: rgba(255,255,255,0.4); font-size: 11px; margin-top: 15px;">
+            Press <strong>SPACEBAR</strong> to toggle<br>
+            Times auto-update daily for Bremen
+        </div>
+    </div>
+
+    <!-- OBS Preview -->
+    <div id="obs-preview">
+        <div class="prayer-container active" id="prayerContainer">
+            
+            <!-- Adhan Alert -->
+            <div class="adhan-alert" id="adhanAlert">
+                <div class="adhan-icon">📢</div>
+                <div>
+                    <div class="adhan-text">حي على الصلاة</div>
+                    <div class="adhan-subtext">Adhan Time - Please Prepare for Prayer</div>
+                </div>
+            </div>
+
+            <!-- Hijri Date -->
+            <div class="hijri-date">
+                <div class="hijri-text" id="hijriDate">١٤ رمضان ١٤٤٥</div>
+                <div class="hijri-label">Hijri Date</div>
+            </div>
+
+            <!-- Current Time -->
+            <div class="current-time-box">
+                <div class="current-time" id="currentTime">14:30:25</div>
+                <div class="current-date" id="currentDate">Friday, March 8, 2024</div>
+            </div>
+
+            <!-- Mosque Header -->
+            <div class="mosque-header">
+                <div class="decoration-top"></div>
+                <div class="mosque-name-arabic" id="mosqueNameArDisplay">جمعية المسلمين الأفارقة بريمن</div>
+                <div class="mosque-name" id="mosqueNameDisplay">The African Muslim Association e.V.</div>
+                <div class="mosque-location">
+                    <span>📍</span>
+                    <span id="locationDisplay">Steffensweg 73D, 28217 Bremen, Germany</span>
+                </div>
+            </div>
+
+            <!-- Prayer Grid -->
+            <div class="prayer-grid">
+                <div class="pattern-bg"></div>
+                
+                <!-- Fajr -->
+                <div class="prayer-card" id="cardFajr">
+                    <div class="prayer-name-arabic">الفجر</div>
+                    <div class="prayer-name">Fajr</div>
+                    <div class="adhan-time" id="timeFajr">05:42</div>
+                    <div class="time-label">Adhan</div>
+                    <div class="iqamah-box">
+                        <div class="iqamah-label">Iqamah</div>
+                        <div class="iqamah-time" id="iqamahFajrDisplay">06:02</div>
+                        <div class="countdown" id="countFajr">--</div>
+                    </div>
+                </div>
+
+                <!-- Dhuhr -->
+                <div class="prayer-card" id="cardDhuhr">
+                    <div class="prayer-name-arabic">الظهر</div>
+                    <div class="prayer-name">Dhuhr</div>
+                    <div class="adhan-time" id="timeDhuhr">12:28</div>
+                    <div class="time-label">Adhan</div>
+                    <div class="iqamah-box">
+                        <div class="iqamah-label">Iqamah</div>
+                        <div class="iqamah-time" id="iqamahDhuhrDisplay">12:43</div>
+                        <div class="countdown" id="countDhuhr">--</div>
+                    </div>
+                </div>
+
+                <!-- Asr -->
+                <div class="prayer-card" id="cardAsr">
+                    <div class="prayer-name-arabic">العصر</div>
+                    <div class="prayer-name">Asr</div>
+                    <div class="adhan-time" id="timeAsr">15:15</div>
+                    <div class="time-label">Adhan</div>
+                    <div class="iqamah-box">
+                        <div class="iqamah-label">Iqamah</div>
+                        <div class="iqamah-time" id="iqamahAsrDisplay">15:30</div>
+                        <div class="countdown" id="countAsr">--</div>
+                    </div>
+                </div>
+
+                <!-- Maghrib -->
+                <div class="prayer-card" id="cardMaghrib">
+                    <div class="prayer-name-arabic">المغرب</div>
+                    <div class="prayer-name">Maghrib</div>
+                    <div class="adhan-time" id="timeMaghrib">18:02</div>
+                    <div class="time-label">Adhan</div>
+                    <div class="iqamah-box">
+                        <div class="iqamah-label">Iqamah</div>
+                        <div class="iqamah-time" id="iqamahMaghribDisplay">18:12</div>
+                        <div class="countdown" id="countMaghrib">--</div>
+                    </div>
+                </div>
+
+                <!-- Isha -->
+                <div class="prayer-card" id="cardIsha">
+                    <div class="prayer-name-arabic">العشاء</div>
+                    <div class="prayer-name">Isha</div>
+                    <div class="adhan-time" id="timeIsha">19:28</div>
+                    <div class="time-label">Adhan</div>
+                    <div class="iqamah-box">
+                        <div class="iqamah-label">Iqamah</div>
+                        <div class="iqamah-time" id="iqamahIshaDisplay">19:43</div>
+                        <div class="countdown" id="countIsha">--</div>
+                    </div>
+                </div>
+
+                <!-- Jumu'ah -->
+                <div class="prayer-card" id="cardJumuah">
+                    <div class="prayer-name-arabic">الجمعة</div>
+                    <div class="prayer-name">Jumu'ah</div>
+                    <div class="adhan-time" id="timeJumuah">13:30</div>
+                    <div class="time-label">Khutbah</div>
+                    <div class="iqamah-box">
+                        <div class="iqamah-label">Prayer</div>
+                        <div class="iqamah-time" id="iqamahJumuahDisplay">13:50</div>
+                        <div class="countdown" id="countJumuah">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration for Bremen, Germany
+        const CONFIG = {
+            lat: 53.0793,
+            lng: 8.8017,
+            timezone: 'Europe/Berlin',
+            method: 2, // ISNA method
+            school: 1, // Hanafi
+            mosque: {
+                name: 'The African Muslim Association e.V.',
+                nameAr: 'جمعية المسلمين الأفارقة بريمن',
+                address: 'Steffensweg 73D, 28217 Bremen, Germany'
+            }
+        };
+
+        let prayerTimes = {};
+        let isVisible = true;
+        let updateInterval;
+        let adhanCheckInterval;
+
+        // Prayer names mapping
+        const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+        const prayersAr = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateMosque();
+            fetchPrayerTimes();
+            startClock();
+            
+            // Update every minute
+            updateInterval = setInterval(() => {
+                updateCountdowns();
+                checkAdhanTimes();
+            }, 1000);
+        });
+
+        // Fetch prayer times from API
+        async function fetchPrayerTimes() {
+            const date = new Date();
+            const dateStr = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
+            
+            try {
+                // Using Aladhan API
+                const url = `https://api.aladhan.com/v1/timings/${dateStr}?latitude=${CONFIG.lat}&longitude=${CONFIG.lng}&method=${CONFIG.method}&school=${CONFIG.school}&timezone=${CONFIG.timezone}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    processPrayerTimes(data.data.timings);
+                    updateHijriDate(data.data.date.hijri);
+                    document.getElementById('prayerStatus').textContent = 
+                        `Prayer times updated for ${CONFIG.mosque.name}`;
+                }
+            } catch (error) {
+                console.error('Error fetching prayer times:', error);
+                document.getElementById('prayerStatus').textContent = 
+                    'Using calculated times (API unavailable)';
+                calculateLocalTimes();
+            }
+        }
+
+        function processPrayerTimes(timings) {
+            const adjustments = {
+                Fajr: parseInt(document.getElementById('adjFajr').value) || 0,
+                Dhuhr: parseInt(document.getElementById('adjDhuhr').value) || 0,
+                Asr: parseInt(document.getElementById('adjAsr').value) || 0,
+                Maghrib: parseInt(document.getElementById('adjMaghrib').value) || 0,
+                Isha: parseInt(document.getElementById('adjIsha').value) || 0
+            };
+
+            prayers.forEach(prayer => {
+                const baseTime = timings[prayer];
+                const adjusted = addMinutes(baseTime, adjustments[prayer]);
+                prayerTimes[prayer] = adjusted;
+                document.getElementById(`time${prayer}`).textContent = adjusted;
+            });
+
+            // Jumu'ah time from input
+            const jumuahTime = document.getElementById('jumuahTime').value || '13:30';
+            prayerTimes.Jumuah = jumuahTime;
+            document.getElementById('timeJumuah').textContent = jumuahTime;
+
+            calculateIqamahTimes();
+            updateCountdowns();
+        }
+
+        function calculateLocalTimes() {
+            // Fallback calculation using simple algorithm for Bremen
+            const date = new Date();
+            const times = calculatePrayerTimesBremen(date);
+            
+            prayers.forEach((prayer, index) => {
+                prayerTimes[prayer] = times[index];
+                document.getElementById(`time${prayer}`).textContent = times[index];
+            });
+            
+            const jumuah = document.getElementById('jumuahTime').value || '13:30';
+            prayerTimes.Jumuah = jumuah;
+            document.getElementById('timeJumuah').textContent = jumuah;
+            
+            calculateIqamahTimes();
+        }
+
+        // Simple calculation for Bremen (fallback)
+        function calculatePrayerTimesBremen(date) {
+            // These are approximate - replace with API for accuracy
+            const month = date.getMonth();
+            const day = date.getDate();
+            
+            // Simplified seasonal adjustment for Bremen (53°N)
+            const baseTimes = {
+                Fajr: '05:30', Dhuhr: '12:30', Asr: '15:30', 
+                Maghrib: '18:00', Isha: '19:30'
+            };
+            
+            // Adjustments would go here based on date
+            return [baseTimes.Fajr, baseTimes.Dhuhr, baseTimes.Asr, 
+                    baseTimes.Maghrib, baseTimes.Isha];
+        }
+
+        function calculateIqamahTimes() {
+            const delays = {
+                Fajr: parseInt(document.getElementById('iqamahFajr').value) || 20,
+                Dhuhr: parseInt(document.getElementById('iqamahDhuhr').value) || 15,
+                Asr: parseInt(document.getElementById('iqamahAsr').value) || 15,
+                Maghrib: parseInt(document.getElementById('iqamahMaghrib').value) || 10,
+                Isha: parseInt(document.getElementById('iqamahIsha').value) || 15,
+                Jumuah: parseInt(document.getElementById('iqamahJumuah').value) || 20
+            };
+
+            Object.keys(delays).forEach(prayer => {
+                const adhanTime = prayerTimes[prayer];
+                if (adhanTime) {
+                    const iqamahTime = addMinutes(adhanTime, delays[prayer]);
+                    document.getElementById(`iqamah${prayer}Display`).textContent = iqamahTime;
+                }
+            });
+        }
+
+        function addMinutes(timeStr, minutes) {
+            const [hours, mins] = timeStr.split(':').map(Number);
+            const date = new Date();
+            date.setHours(hours, mins + minutes, 0);
+            return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function updateCountdowns() {
+            const now = new Date();
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            let nextPrayer = null;
+            let minDiff = Infinity;
+
+            // Check all prayers
+            [...prayers, 'Jumuah'].forEach(prayer => {
+                const adhanTime = prayerTimes[prayer];
+                const iqamahTime = document.getElementById(`iqamah${prayer}Display`).textContent;
+                
+                // Calculate time to Iqamah
+                const iqamahDiff = getTimeDifference(currentTime, iqamahTime);
+                const adhanDiff = getTimeDifference(currentTime, adhanTime);
+                
+                // Update card styling
+                const card = document.getElementById(`card${prayer}`);
+                card.classList.remove('active', 'next-prayer', 'adhan-now');
+                
+                // Adhan is now (within 2 minutes)
+                if (adhanDiff >= 0 && adhanDiff <= 2) {
+                    card.classList.add('adhan-now');
+                    showAdhanAlert(prayer);
+                }
+                // Iqamah approaching (within 10 minutes)
+                else if (iqamahDiff >= 0 && iqamahDiff <= 10) {
+                    card.classList.add('next-prayer');
+                    document.getElementById(`count${prayer}`).textContent = 
+                        iqamahDiff === 0 ? 'NOW' : `${iqamahDiff}m to Iqamah`;
+                }
+                // Find next prayer
+                else if (adhanDiff > 0 && adhanDiff < minDiff) {
+                    minDiff = adhanDiff;
+                    nextPrayer = prayer;
+                }
+                
+                // Past prayer
+                if (iqamahDiff < 0) {
+                    document.getElementById(`count${prayer}`).textContent = 'Completed';
+                } else if (!card.classList.contains('next-prayer') && !card.classList.contains('adhan-now')) {
+                    document.getElementById(`count${prayer}`).textContent = '--';
+                }
+            });
+
+            // Highlight next prayer
+            if (nextPrayer) {
+                document.getElementById(`card${nextPrayer}`).classList.add('active');
+            }
+        }
+
+        function getTimeDifference(current, target) {
+            const [cH, cM] = current.split(':').map(Number);
+            const [tH, tM] = target.split(':').map(Number);
+            
+            let diff = (tH * 60 + tM) - (cH * 60 + cM);
+            if (diff < -720) diff += 1440; // Cross midnight adjustment
+            return diff;
+        }
+
+        function showAdhanAlert(prayer) {
+            const alert = document.getElementById('adhanAlert');
+            const prayerNameAr = prayersAr[prayers.indexOf(prayer)] || 'الجمعة';
+            
+            alert.querySelector('.adhan-text').textContent = `حي على الصلاة - ${prayerNameAr}`;
+            alert.classList.add('show');
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 120000); // Hide after 2 minutes
+        }
+
+        function checkAdhanTimes() {
+            // Additional checks can go here
+        }
+
+        function startClock() {
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('currentTime').textContent = 
+                    now.toLocaleTimeString('en-US', { hour12: false });
+                document.getElementById('currentDate').textContent = 
+                    now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            }, 1000);
+        }
+
+        function updateHijriDate(hijri) {
+            if (hijri) {
+                const day = hijri.day;
+                const month = hijri.month.ar;
+                const year = hijri.year;
+                document.getElementById('hijriDate').textContent = `${day} ${month} ${year}`;
+            }
+        }
+
+        function updateMosque() {
+            const name = document.getElementById('mosqueName').value;
+            const nameAr = document.getElementById('mosqueNameAr').value;
+            const address = document.getElementById('mosqueAddress').value;
+            
+            document.getElementById('mosqueNameDisplay').textContent = name;
+            document.getElementById('mosqueNameArDisplay').textContent = nameAr;
+            document.getElementById('locationDisplay').textContent = address;
+        }
+
+        function refreshTimes() {
+            document.getElementById('prayerStatus').textContent = 'Refreshing...';
+            fetchPrayerTimes();
+        }
+
+        function calculateTimes() {
+            if (Object.keys(prayerTimes).length > 0) {
+                processPrayerTimes({
+                    Fajr: prayerTimes.Fajr,
+                    Dhuhr: prayerTimes.Dhuhr,
+                    Asr: prayerTimes.Asr,
+                    Maghrib: prayerTimes.Maghrib,
+                    Isha: prayerTimes.Isha
+                });
+            }
+        }
+
+        function toggleLowerThird() {
+            const container = document.getElementById('prayerContainer');
+            const btn = document.getElementById('toggleBtn');
+            
+            isVisible = !isVisible;
+            
+            if (isVisible) {
+                container.classList.add('active');
+                btn.textContent = 'Hide Prayer Times';
+            } else {
+                container.classList.remove('active');
+                btn.textContent = 'Show Prayer Times';
+            }
+        }
+
+        function toggleOBSMode() {
+            document.body.classList.toggle('obs-mode');
+            if (document.body.classList.contains('obs-mode')) {
+                document.getElementById('prayerContainer').classList.add('active');
+                isVisible = true;
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                toggleLowerThird();
+            }
+            if (e.key === 'h' || e.key === 'H') {
+                const panel = document.querySelector('.control-panel');
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            }
+        });
+
+        // URL parameters
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('obs') === '1') {
+            document.body.classList.add('obs-mode');
+        }
+    </script>
+</body>
+</html>
